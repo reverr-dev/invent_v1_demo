@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>StockFlow IMS — Enterprise Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --sidebar-bg: #0a0f1e;
+  --sidebar-border: #1a2240;
+  --sidebar-text: #94a3b8;
+  --sidebar-active: #3b82f6;
+  --sidebar-hover: #131d38;
+  --content-bg: #f0f4ff;
+  --card-bg: #ffffff;
+  --card-border: #e8edf8;
+  --text-primary: #0f172a;
+  --text-secondary: #64748b;
+  --text-muted: #94a3b8;
+  --accent-blue: #3b82f6;
+  --accent-indigo: #4f46e5;
+  --accent-green: #10b981;
+  --accent-amber: #f59e0b;
+  --accent-red: #ef4444;
+  --accent-purple: #8b5cf6;
+  --accent-cyan: #06b6d4;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+  --shadow-md: 0 4px 16px rgba(0,0,0,.08), 0 2px 6px rgba(0,0,0,.04);
+  --shadow-lg: 0 12px 32px rgba(0,0,0,.12);
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--content-bg);color:var(--text-primary);height:100vh;display:flex;overflow:hidden}
+
+/* ── SIDEBAR ── */
+.sidebar{width:240px;min-width:240px;background:var(--sidebar-bg);border-right:1px solid var(--sidebar-border);display:flex;flex-direction:column;height:100vh;overflow-y:auto;position:relative;z-index:10}
+.sidebar::before{content:'';position:absolute;top:0;left:0;right:0;height:200px;background:radial-gradient(ellipse at 50% 0%,#1e3a8a22 0%,transparent 70%);pointer-events:none}
+.logo{padding:22px 20px 18px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--sidebar-border)}
+.logo-icon{width:34px;height:34px;background:linear-gradient(135deg,#3b82f6,#4f46e5);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.logo-text{font-size:15px;font-weight:800;color:#fff;letter-spacing:-.3px}
+.logo-sub{font-family:'JetBrains Mono',monospace;font-size:9px;color:#3b82f6;letter-spacing:1.5px;margin-top:1px}
+.nav-section{padding:18px 12px 6px}
+.nav-label{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:2px;color:#334155;text-transform:uppercase;padding:0 8px;margin-bottom:6px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;cursor:pointer;transition:all .18s;color:var(--sidebar-text);font-size:13px;font-weight:500;margin-bottom:2px;position:relative}
+.nav-item:hover{background:var(--sidebar-hover);color:#cbd5e1}
+.nav-item.active{background:linear-gradient(135deg,#1e3a8a,#1d4ed8);color:#fff;box-shadow:0 4px 12px #3b82f630}
+.nav-item.active .nav-icon{color:#93c5fd}
+.nav-icon{font-size:15px;width:20px;text-align:center;flex-shrink:0}
+.nav-badge{margin-left:auto;background:#ef4444;color:#fff;font-size:9px;font-weight:700;padding:2px 6px;border-radius:20px;font-family:'JetBrains Mono',monospace}
+.nav-badge.green{background:#10b981}
+.sidebar-footer{margin-top:auto;padding:14px 12px;border-top:1px solid var(--sidebar-border)}
+.user-card{display:flex;align-items:center;gap:10px;padding:10px;border-radius:8px;cursor:pointer;transition:background .18s}
+.user-card:hover{background:var(--sidebar-hover)}
+.avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#8b5cf6);display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;flex-shrink:0}
+.user-info{flex:1;min-width:0}
+.user-name{font-size:12px;font-weight:600;color:#e2e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-role{font-size:10px;color:#475569;font-family:'JetBrains Mono',monospace}
+
+/* ── MAIN ── */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{background:#fff;border-bottom:1px solid var(--card-border);padding:0 28px;height:58px;display:flex;align-items:center;gap:16px;flex-shrink:0;box-shadow:var(--shadow-sm)}
+.page-title{font-size:17px;font-weight:700;color:var(--text-primary);flex:1}
+.page-sub{font-size:12px;color:var(--text-muted);font-weight:400;margin-left:8px}
+.topbar-actions{display:flex;align-items:center;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer;transition:all .18s;border:none;font-family:'Plus Jakarta Sans',sans-serif}
+.btn-primary{background:linear-gradient(135deg,#3b82f6,#4f46e5);color:#fff;box-shadow:0 4px 12px #3b82f640}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 18px #3b82f650}
+.btn-outline{background:#fff;color:var(--text-primary);border:1.5px solid var(--card-border)}
+.btn-outline:hover{border-color:#3b82f6;color:#3b82f6;background:#eff6ff}
+.btn-sm{padding:5px 11px;font-size:11.5px}
+.btn-danger{background:#fef2f2;color:#ef4444;border:1.5px solid #fecaca}
+.btn-success{background:#ecfdf5;color:#10b981;border:1.5px solid #a7f3d0}
+.search-box{display:flex;align-items:center;gap:8px;background:#f8fafc;border:1.5px solid var(--card-border);border-radius:8px;padding:6px 12px;font-size:12.5px;color:var(--text-secondary);cursor:text;transition:border .18s}
+.search-box:hover{border-color:#3b82f6}
+.notif-btn{width:36px;height:36px;border-radius:8px;background:#f8fafc;border:1.5px solid var(--card-border);display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;transition:all .18s;font-size:15px}
+.notif-btn:hover{border-color:#3b82f6;background:#eff6ff}
+.notif-dot{position:absolute;top:6px;right:6px;width:7px;height:7px;background:#ef4444;border-radius:50%;border:1.5px solid #fff}
+.content{flex:1;overflow-y:auto;padding:24px 28px}
+
+/* ── CARDS ── */
+.card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--radius);box-shadow:var(--shadow-sm);overflow:hidden}
+.card-header{padding:18px 20px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #f1f5f9}
+.card-title{font-size:14px;font-weight:700;color:var(--text-primary)}
+.card-sub{font-size:11px;color:var(--text-muted);margin-top:2px}
+.card-body{padding:20px}
+
+/* ── KPI GRID ── */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}
+.kpi-card{background:#fff;border:1px solid var(--card-border);border-radius:var(--radius);padding:18px 20px;position:relative;overflow:hidden;transition:transform .18s,box-shadow .18s;cursor:default}
+.kpi-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
+.kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.kpi-blue::before{background:linear-gradient(90deg,#3b82f6,#4f46e5)}
+.kpi-green::before{background:linear-gradient(90deg,#10b981,#059669)}
+.kpi-amber::before{background:linear-gradient(90deg,#f59e0b,#d97706)}
+.kpi-red::before{background:linear-gradient(90deg,#ef4444,#dc2626)}
+.kpi-purple::before{background:linear-gradient(90deg,#8b5cf6,#7c3aed)}
+.kpi-label{font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.6px;font-family:'JetBrains Mono',monospace;margin-bottom:10px}
+.kpi-value{font-size:26px;font-weight:800;color:var(--text-primary);letter-spacing:-1px;margin-bottom:6px}
+.kpi-change{font-size:11.5px;font-weight:600;display:flex;align-items:center;gap:4px}
+.kpi-up{color:#10b981}.kpi-down{color:#ef4444}
+.kpi-icon{position:absolute;top:16px;right:16px;width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;opacity:.15}
+.kpi-blue .kpi-icon{background:#3b82f6}
+.kpi-green .kpi-icon{background:#10b981}
+.kpi-amber .kpi-icon{background:#f59e0b}
+.kpi-red .kpi-icon{background:#ef4444}
+
+/* ── TABLE ── */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;padding:10px 14px;text-align:left;font-family:'JetBrains Mono',monospace;border-bottom:2px solid #f1f5f9;background:#f8fafc}
+td{padding:11px 14px;font-size:13px;color:var(--text-primary);border-bottom:1px solid #f1f5f9;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#f8faff}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;font-family:'JetBrains Mono',monospace}
+.badge-green{background:#ecfdf5;color:#059669}
+.badge-red{background:#fef2f2;color:#dc2626}
+.badge-amber{background:#fffbeb;color:#d97706}
+.badge-blue{background:#eff6ff;color:#2563eb}
+.badge-purple{background:#f5f3ff;color:#7c3aed}
+.badge-gray{background:#f1f5f9;color:#64748b}
+.badge::before{content:'•';font-size:14px}
+
+/* ── STOCK BAR ── */
+.stock-bar{width:100px;height:6px;background:#f1f5f9;border-radius:3px;overflow:hidden;display:inline-block}
+.stock-fill{height:100%;border-radius:3px;transition:width .6s ease}
+.fill-green{background:linear-gradient(90deg,#10b981,#34d399)}
+.fill-amber{background:linear-gradient(90deg,#f59e0b,#fbbf24)}
+.fill-red{background:linear-gradient(90deg,#ef4444,#f87171)}
+
+/* ── MINI CHART ── */
+.mini-chart{display:flex;align-items:flex-end;gap:3px;height:36px}
+.bar{border-radius:3px 3px 0 0;flex:1;transition:height .4s ease,opacity .18s}
+.bar:hover{opacity:.7}
+
+/* ── GRID LAYOUTS ── */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid-3{display:grid;grid-template-columns:2fr 1fr;gap:16px}
+.grid-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+
+/* ── FORM ── */
+.form-group{margin-bottom:14px}
+.form-label{font-size:12px;font-weight:600;color:var(--text-secondary);margin-bottom:5px;display:block}
+.form-input{width:100%;padding:8px 12px;border:1.5px solid var(--card-border);border-radius:8px;font-size:13px;font-family:'Plus Jakarta Sans',sans-serif;color:var(--text-primary);background:#fff;transition:border .18s;outline:none}
+.form-input:focus{border-color:#3b82f6;box-shadow:0 0 0 3px #3b82f615}
+.form-select{appearance:none;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:#00000055;backdrop-filter:blur(4px);z-index:100;display:none;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex;animation:fadeIn .2s}
+.modal{background:#fff;border-radius:16px;padding:28px;width:520px;max-width:95vw;max-height:85vh;overflow-y:auto;box-shadow:var(--shadow-lg);animation:slideUp .25s ease}
+.modal-title{font-size:17px;font-weight:800;color:var(--text-primary);margin-bottom:4px}
+.modal-sub{font-size:12px;color:var(--text-muted);margin-bottom:20px}
+.modal-footer{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;padding-top:16px;border-top:1px solid #f1f5f9}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+/* ── ALERT ── */
+.alert-bar{position:fixed;top:16px;right:16px;z-index:200;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.alert{background:#0f172a;color:#fff;padding:12px 18px;border-radius:10px;font-size:13px;font-weight:500;display:flex;align-items:center;gap:10px;box-shadow:var(--shadow-lg);pointer-events:all;animation:slideIn .3s ease;min-width:280px}
+.alert.success{border-left:4px solid #10b981}
+.alert.error{border-left:4px solid #ef4444}
+.alert.info{border-left:4px solid #3b82f6}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+
+/* ── PROGRESS ── */
+.progress{height:8px;background:#f1f5f9;border-radius:4px;overflow:hidden}
+.progress-fill{height:100%;border-radius:4px;transition:width .6s}
+
+/* ── TABS ── */
+.tabs{display:flex;gap:4px;border-bottom:2px solid #f1f5f9;margin-bottom:20px}
+.tab{padding:8px 16px;font-size:13px;font-weight:600;color:var(--text-muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .18s;border-radius:6px 6px 0 0}
+.tab:hover{color:var(--text-primary);background:#f8fafc}
+.tab.active{color:#3b82f6;border-bottom-color:#3b82f6}
+
+/* ── EMPTY STATE ── */
+.empty{text-align:center;padding:48px 20px;color:var(--text-muted)}
+.empty-icon{font-size:40px;margin-bottom:12px}
+.empty-title{font-size:15px;font-weight:700;color:var(--text-secondary);margin-bottom:6px}
+.empty-sub{font-size:13px}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#e2e8f0;border-radius:10px}
+::-webkit-scrollbar-thumb:hover{background:#cbd5e1}
+
+/* ── SIDEBAR SCROLLBAR ── */
+.sidebar::-webkit-scrollbar-thumb{background:#1e3a6a}
+
+/* ── ACTIVITY ── */
+.activity-item{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid #f8fafc}
+.activity-item:last-child{border-bottom:none}
+.activity-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.activity-text{font-size:12.5px;color:var(--text-secondary);line-height:1.5}
+.activity-time{font-size:11px;color:var(--text-muted);font-family:'JetBrains Mono',monospace;margin-top:2px}
+
+/* ── STAT ROW ── */
+.stat-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f8fafc}
+.stat-row:last-child{border-bottom:none}
+
+/* ── PAGE TRANSITIONS ── */
+.page{display:none;animation:fadeIn .25s ease}
+.page.active{display:block}
+
+/* Chip */
+.chip{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:6px;font-size:11.5px;font-weight:600;background:#f1f5f9;color:#475569}
+.chip-blue{background:#eff6ff;color:#2563eb}
+
+/* Divider */
+.divider{height:1px;background:#f1f5f9;margin:16px 0}
+
+/* Tooltip-like */
+.tag{font-size:10.5px;font-family:'JetBrains Mono',monospace;background:#f8fafc;border:1px solid #e2e8f0;color:#64748b;padding:2px 7px;border-radius:5px}
+
+.section-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.section-title{font-size:15px;font-weight:700;color:var(--text-primary)}
+.section-sub{font-size:12px;color:var(--text-muted)}
+
+/* Shimmer loader */
+.shimmer{background:linear-gradient(90deg,#f1f5f9 25%,#e8edf8 50%,#f1f5f9 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:6px}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+</style>
+</head>
+<body>
+
+<!-- ── SIDEBAR ── -->
+<aside class="sidebar" id="sidebar">
+  <div class="logo">
+    <div class="logo-icon">📦</div>
+    <div>
+      <div class="logo-text">StockFlow</div>
+      <div class="logo-sub">IMS Enterprise</div>
+    </div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Main</div>
+    <div class="nav-item active" onclick="navigate('dashboard',this)">
+      <span class="nav-icon">⬛</span>Dashboard
+    </div>
+    <div class="nav-item" onclick="navigate('inventory',this)">
+      <span class="nav-icon">📦</span>Inventory
+      <span class="nav-badge green">3</span>
+    </div>
+    <div class="nav-item" onclick="navigate('purchase',this)">
+      <span class="nav-icon">🛒</span>Purchase Orders
+      <span class="nav-badge">2</span>
+    </div>
+    <div class="nav-item" onclick="navigate('sales',this)">
+      <span class="nav-icon">💰</span>Sales & Billing
+    </div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Analytics</div>
+    <div class="nav-item" onclick="navigate('reports',this)">
+      <span class="nav-icon">📊</span>Reports
+    </div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">System</div>
+    <div class="nav-item" onclick="navigate('users',this)">
+      <span class="nav-icon">👥</span>Users & Roles
+    </div>
+    <div class="nav-item" onclick="showAlert('Settings coming in Phase 2','info')">
+      <span class="nav-icon">⚙️</span>Settings
+    </div>
+    <div class="nav-item" onclick="showAlert('Integrations: Shopify, Razorpay, Shiprocket connected','info')">
+      <span class="nav-icon">🔗</span>Integrations
+      <span class="chip-blue" style="margin-left:auto;font-size:9.5px;padding:2px 6px;border-radius:4px;font-family:'JetBrains Mono',monospace">3</span>
+    </div>
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="user-card">
+      <div class="avatar">SA</div>
+      <div class="user-info">
+        <div class="user-name">Super Admin</div>
+        <div class="user-role">admin · all-access</div>
+      </div>
+      <span style="color:#475569;font-size:14px">⋮</span>
+    </div>
+  </div>
+</aside>
+
+<!-- ── MAIN CONTENT ── -->
+<div class="main">
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="page-title" id="page-title">Dashboard <span class="page-sub">Good morning, Admin 👋</span></div>
+    <div class="topbar-actions">
+      <div class="search-box" onclick="showAlert('Search: products, orders, suppliers...','info')">
+        🔍 &nbsp;Search anything...&nbsp;&nbsp;<span class="tag">⌘K</span>
+      </div>
+      <div class="notif-btn" onclick="showAlert('3 low stock alerts · 2 PO approvals pending','error')">
+        🔔<span class="notif-dot"></span>
+      </div>
+      <button class="btn btn-primary" onclick="handleQuickAdd()" id="quick-add-btn">＋ Quick Add</button>
+    </div>
+  </div>
+
+  <!-- Content area -->
+  <div class="content">
+
+    <!-- ═══ DASHBOARD ═══ -->
+    <div class="page active" id="page-dashboard">
+      <div class="kpi-grid">
+        <div class="kpi-card kpi-blue">
+          <div class="kpi-icon">📦</div>
+          <div class="kpi-label">Total SKUs</div>
+          <div class="kpi-value" id="kpi-skus">2,847</div>
+          <div class="kpi-change kpi-up">↑ 12% <span style="color:var(--text-muted);font-weight:400">vs last month</span></div>
+        </div>
+        <div class="kpi-card kpi-green">
+          <div class="kpi-icon">💰</div>
+          <div class="kpi-label">Monthly Revenue</div>
+          <div class="kpi-value">₹48.2L</div>
+          <div class="kpi-change kpi-up">↑ 8.4% <span style="color:var(--text-muted);font-weight:400">vs last month</span></div>
+        </div>
+        <div class="kpi-card kpi-amber">
+          <div class="kpi-icon">🛒</div>
+          <div class="kpi-label">Open POs</div>
+          <div class="kpi-value">34</div>
+          <div class="kpi-change kpi-down">↓ 2 <span style="color:var(--text-muted);font-weight:400">need approval</span></div>
+        </div>
+        <div class="kpi-card kpi-red">
+          <div class="kpi-icon">⚠️</div>
+          <div class="kpi-label">Low Stock Alerts</div>
+          <div class="kpi-value" id="kpi-alerts">18</div>
+          <div class="kpi-change kpi-down">↑ 5 <span style="color:var(--text-muted);font-weight:400">since yesterday</span></div>
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:16px">
+        <div class="card">
+          <div class="card-header">
+            <div><div class="card-title">Sales Trend</div><div class="card-sub">Last 7 days · All locations</div></div>
+            <span class="badge badge-green">▲ 8.4%</span>
+          </div>
+          <div class="card-body">
+            <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:12px">
+              <span style="font-size:22px;font-weight:800;color:var(--text-primary)">₹48,24,000</span>
+              <span style="font-size:11px;color:var(--text-muted);font-family:'JetBrains Mono',monospace">MTD</span>
+            </div>
+            <div class="mini-chart" id="sales-chart">
+              <div class="bar" style="height:55%;background:linear-gradient(180deg,#3b82f6,#4f46e5);border-radius:4px 4px 0 0" title="Mon: ₹5.8L"></div>
+              <div class="bar" style="height:70%;background:linear-gradient(180deg,#3b82f6,#4f46e5);border-radius:4px 4px 0 0" title="Tue: ₹7.4L"></div>
+              <div class="bar" style="height:60%;background:linear-gradient(180deg,#3b82f6,#4f46e5);border-radius:4px 4px 0 0" title="Wed: ₹6.3L"></div>
+              <div class="bar" style="height:85%;background:linear-gradient(180deg,#3b82f6,#4f46e5);border-radius:4px 4px 0 0" title="Thu: ₹9.0L"></div>
+              <div class="bar" style="height:75%;background:linear-gradient(180deg,#3b82f6,#4f46e5);border-radius:4px 4px 0 0" title="Fri: ₹7.9L"></div>
+              <div class="bar" style="height:90%;background:linear-gradient(180deg,#10b981,#059669);border-radius:4px 4px 0 0" title="Sat: ₹9.5L"></div>
+              <div class="bar" style="height:80%;background:linear-gradient(180deg,#3b82f6,#4f46e5);border-radius:4px 4px 0 0" title="Sun: ₹8.4L"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;margin-top:6px">
+              <span style="font-size:10px;color:var(--text-muted);font-family:'JetBrains Mono',monospace">M</span>
+              <span style="font-size:10px;color:var(--text-muted);font-family:'JetBrains Mono',monospace">T</span>
+              <span style="font-size:10px;color:var(--text-muted);font-family:'JetBrains Mono',monospace">W</span>
+              <span style="font-size:10px;color:var(--text-muted);font-family:'JetBrains Mono',monospace">T</span>
+              <span style="font-size:10px;color:var(--text-muted);font-family:'JetBrains Mono',monospace">F</span>
+              <span style="font-size:10px;color:var(--text-muted);font-family:'JetBrains Mono',monospace">S</span>
+              <span style="font-size:10px;color:var(--text-muted);font-family:'JetBrains Mono',monospace">S</span>
+            </div>
+            <div class="divider"></div>
+            <div class="stat-row"><span style="font-size:12.5px;color:var(--text-secondary)">Top seller</span><span style="font-size:12.5px;font-weight:700">Samsung 65" QLED</span></div>
+            <div class="stat-row"><span style="font-size:12.5px;color:var(--text-secondary)">Avg order value</span><span style="font-size:12.5px;font-weight:700">₹12,400</span></div>
+            <div class="stat-row"><span style="font-size:12.5px;color:var(--text-secondary)">Orders today</span><span style="font-size:12.5px;font-weight:700">142</span></div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div class="card">
+            <div class="card-header">
+              <div><div class="card-title">Stock Health</div><div class="card-sub">By category</div></div>
+            </div>
+            <div class="card-body" style="padding-top:12px">
+              <div style="margin-bottom:12px">
+                <div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:12px;font-weight:600">Electronics</span><span style="font-size:11.5px;font-weight:700;color:#10b981">84%</span></div>
+                <div class="progress"><div class="progress-fill" style="width:84%;background:linear-gradient(90deg,#10b981,#34d399)"></div></div>
+              </div>
+              <div style="margin-bottom:12px">
+                <div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:12px;font-weight:600">Apparel</span><span style="font-size:11.5px;font-weight:700;color:#f59e0b">42%</span></div>
+                <div class="progress"><div class="progress-fill" style="width:42%;background:linear-gradient(90deg,#f59e0b,#fbbf24)"></div></div>
+              </div>
+              <div style="margin-bottom:12px">
+                <div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:12px;font-weight:600">Furniture</span><span style="font-size:11.5px;font-weight:700;color:#10b981">71%</span></div>
+                <div class="progress"><div class="progress-fill" style="width:71%;background:linear-gradient(90deg,#10b981,#34d399)"></div></div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:12px;font-weight:600">FMCG</span><span style="font-size:11.5px;font-weight:700;color:#ef4444">18%</span></div>
+                <div class="progress"><div class="progress-fill" style="width:18%;background:linear-gradient(90deg,#ef4444,#f87171)"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><div class="card-title">Locations Active</div></div>
+            <div class="card-body" style="padding-top:10px">
+              <div class="stat-row"><span style="font-size:12.5px">🏬 Mumbai HQ</span><span class="badge badge-green">Online</span></div>
+              <div class="stat-row"><span style="font-size:12.5px">🏬 Delhi Branch</span><span class="badge badge-green">Online</span></div>
+              <div class="stat-row"><span style="font-size:12.5px">🏭 Pune Warehouse</span><span class="badge badge-green">Online</span></div>
+              <div class="stat-row"><span style="font-size:12.5px">🏬 Bangalore</span><span class="badge badge-amber">Sync lag</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Recent Activity</div><span class="btn btn-outline btn-sm" onclick="navigate('inventory',document.querySelectorAll('.nav-item')[1])">View All</span></div>
+          <div class="card-body" style="padding-top:10px">
+            <div class="activity-item"><div class="activity-dot" style="background:#10b981"></div><div><div class="activity-text">GRN #GRN-2847 received at Mumbai HQ — <strong>450 units</strong> iPhone 15 Pro</div><div class="activity-time">2 min ago</div></div></div>
+            <div class="activity-item"><div class="activity-dot" style="background:#3b82f6"></div><div><div class="activity-text">PO #PO-1192 approved by Rahul M. — ₹2,40,000 — <strong>Reliance Electronics</strong></div><div class="activity-time">14 min ago</div></div></div>
+            <div class="activity-item"><div class="activity-dot" style="background:#f59e0b"></div><div><div class="activity-text">⚠️ Low stock alert — <strong>Samsung Galaxy S24</strong> — 8 units remaining (min: 25)</div><div class="activity-time">31 min ago</div></div></div>
+            <div class="activity-item"><div class="activity-dot" style="background:#8b5cf6"></div><div><div class="activity-text">Invoice #INV-3341 generated — <strong>TechMart Ltd</strong> — ₹88,500</div><div class="activity-time">1 hr ago</div></div></div>
+            <div class="activity-item"><div class="activity-dot" style="background:#ef4444"></div><div><div class="activity-text">Stock transfer #ST-088 dispatched — Pune → Delhi — <strong>120 units</strong></div><div class="activity-time">2 hrs ago</div></div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Top Products — Sales</div><span class="tag">This Month</span></div>
+          <div class="card-body" style="padding-top:10px">
+            <div class="stat-row"><span style="font-size:13px;font-weight:600">📱 iPhone 15 Pro 256GB</span><span style="font-size:13px;font-weight:700;color:#10b981">₹18.4L</span></div>
+            <div class="stat-row"><span style="font-size:13px;font-weight:600">📺 Samsung 65" QLED</span><span style="font-size:13px;font-weight:700;color:#3b82f6">₹12.9L</span></div>
+            <div class="stat-row"><span style="font-size:13px;font-weight:600">💻 MacBook Pro M3</span><span style="font-size:13px;font-weight:700;color:#8b5cf6">₹9.6L</span></div>
+            <div class="stat-row"><span style="font-size:13px;font-weight:600">🎧 Sony WH-1000XM5</span><span style="font-size:13px;font-weight:700;color:#f59e0b">₹4.2L</span></div>
+            <div class="stat-row"><span style="font-size:13px;font-weight:600">⌚ Apple Watch S9</span><span style="font-size:13px;font-weight:700;color:#06b6d4">₹3.1L</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ INVENTORY ═══ -->
+    <div class="page" id="page-inventory">
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab(this,'inv-all')">All Products</div>
+        <div class="tab" onclick="switchTab(this,'inv-low')">Low Stock <span class="badge badge-red" style="margin-left:4px">18</span></div>
+        <div class="tab" onclick="switchTab(this,'inv-transfer')">Transfers</div>
+      </div>
+
+      <div id="inv-all">
+        <div class="section-row">
+          <div><div class="section-title">Product Inventory</div><div class="section-sub">2,847 SKUs across 4 locations</div></div>
+          <div style="display:flex;gap:8px">
+            <select class="form-input form-select" style="width:140px;padding:7px 30px 7px 10px;font-size:12.5px" onchange="filterInventory(this.value)">
+              <option value="">All Categories</option>
+              <option value="Electronics">Electronics</option>
+              <option value="Apparel">Apparel</option>
+              <option value="FMCG">FMCG</option>
+            </select>
+            <button class="btn btn-primary" onclick="openModal('add-product-modal')">＋ Add Product</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table id="inv-table">
+              <thead><tr><th>SKU</th><th>Product Name</th><th>Category</th><th>In Stock</th><th>Stock Level</th><th>Location</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="inv-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="inv-low" style="display:none">
+        <div class="card" style="border-left:4px solid #ef4444">
+          <div class="card-body">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+              <span style="font-size:24px">⚠️</span>
+              <div><div style="font-size:15px;font-weight:700;color:#ef4444">18 Products Below Reorder Point</div><div style="font-size:12px;color:var(--text-muted)">Immediate action required to prevent stockout</div></div>
+              <button class="btn btn-primary" style="margin-left:auto" onclick="showAlert('Auto-reorder triggered for 18 products!','success')">⚡ Auto Reorder All</button>
+            </div>
+            <table><thead><tr><th>Product</th><th>Current Stock</th><th>Min Level</th><th>Shortfall</th><th>Supplier</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Samsung Galaxy S24</strong></td><td><span style="color:#ef4444;font-weight:700">8</span></td><td>25</td><td><span class="badge badge-red">-17 units</span></td><td>Samsung India</td><td><button class="btn btn-primary btn-sm" onclick="showAlert('PO created for Samsung Galaxy S24','success')">Create PO</button></td></tr>
+              <tr><td><strong>Levi's 511 Slim Jeans</strong></td><td><span style="color:#f59e0b;font-weight:700">12</span></td><td>30</td><td><span class="badge badge-amber">-18 units</span></td><td>Levi's India</td><td><button class="btn btn-primary btn-sm" onclick="showAlert('PO created for Levi\'s Jeans','success')">Create PO</button></td></tr>
+              <tr><td><strong>Tata Salt 1kg</strong></td><td><span style="color:#ef4444;font-weight:700">45</span></td><td>200</td><td><span class="badge badge-red">-155 units</span></td><td>Tata Consumer</td><td><button class="btn btn-primary btn-sm" onclick="showAlert('PO created for Tata Salt','success')">Create PO</button></td></tr>
+            </tbody></table>
+          </div>
+        </div>
+      </div>
+
+      <div id="inv-transfer" style="display:none">
+        <div class="section-row">
+          <div><div class="section-title">Stock Transfers</div><div class="section-sub">Inter-location movements</div></div>
+          <button class="btn btn-primary" onclick="openModal('transfer-modal')">＋ New Transfer</button>
+        </div>
+        <div class="card">
+          <div class="table-wrap"><table><thead><tr><th>Transfer ID</th><th>From</th><th>To</th><th>Items</th><th>Status</th><th>Date</th></tr></thead>
+          <tbody>
+            <tr><td><span class="tag">ST-088</span></td><td>Pune Warehouse</td><td>Delhi Branch</td><td>120 units</td><td><span class="badge badge-blue">In Transit</span></td><td>Today</td></tr>
+            <tr><td><span class="tag">ST-087</span></td><td>Mumbai HQ</td><td>Bangalore</td><td>56 units</td><td><span class="badge badge-green">Delivered</span></td><td>Yesterday</td></tr>
+            <tr><td><span class="tag">ST-086</span></td><td>Delhi Branch</td><td>Mumbai HQ</td><td>200 units</td><td><span class="badge badge-green">Delivered</span></td><td>2 days ago</td></tr>
+          </tbody></table></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ PURCHASE ORDERS ═══ -->
+    <div class="page" id="page-purchase">
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab(this,'po-all')">All Orders</div>
+        <div class="tab" onclick="switchTab(this,'po-pending')">Pending Approval <span class="badge badge-red" style="margin-left:4px">2</span></div>
+        <div class="tab" onclick="switchTab(this,'po-suppliers')">Suppliers</div>
+      </div>
+
+      <div id="po-all">
+        <div class="section-row">
+          <div><div class="section-title">Purchase Orders</div><div class="section-sub">34 open orders · ₹1.2Cr in pipeline</div></div>
+          <button class="btn btn-primary" onclick="openModal('create-po-modal')">＋ Create PO</button>
+        </div>
+        <div class="card">
+          <div class="table-wrap"><table><thead><tr><th>PO Number</th><th>Supplier</th><th>Items</th><th>Total Value</th><th>Expected</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="po-tbody"></tbody></table></div>
+        </div>
+      </div>
+
+      <div id="po-pending" style="display:none">
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="card" style="border-left:4px solid #f59e0b">
+            <div class="card-body">
+              <div style="display:flex;align-items:flex-start;justify-content:space-between">
+                <div><div style="font-size:14px;font-weight:700">PO #PO-1194 — Awaiting Approval</div><div style="font-size:12px;color:var(--text-muted);margin-top:3px">Reliance Electronics · 24 items · ₹4,80,000</div></div>
+                <div style="display:flex;gap:8px">
+                  <button class="btn btn-success btn-sm" onclick="approvePO('PO-1194')">✓ Approve</button>
+                  <button class="btn btn-danger btn-sm" onclick="showAlert('PO-1194 rejected','error')">✗ Reject</button>
+                </div>
+              </div>
+              <div style="margin-top:12px;padding:10px;background:#fffbeb;border-radius:8px;font-size:12.5px;color:#92400e">⏱ Pending since 3 hours · Submitted by: Priya Sharma</div>
+            </div>
+          </div>
+          <div class="card" style="border-left:4px solid #f59e0b">
+            <div class="card-body">
+              <div style="display:flex;align-items:flex-start;justify-content:space-between">
+                <div><div style="font-size:14px;font-weight:700">PO #PO-1196 — Awaiting Approval</div><div style="font-size:12px;color:var(--text-muted);margin-top:3px">Tata Consumer · 8 items · ₹95,000</div></div>
+                <div style="display:flex;gap:8px">
+                  <button class="btn btn-success btn-sm" onclick="approvePO('PO-1196')">✓ Approve</button>
+                  <button class="btn btn-danger btn-sm" onclick="showAlert('PO-1196 rejected','error')">✗ Reject</button>
+                </div>
+              </div>
+              <div style="margin-top:12px;padding:10px;background:#fffbeb;border-radius:8px;font-size:12.5px;color:#92400e">⏱ Pending since 1 hour · Submitted by: Ankit Verma</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="po-suppliers" style="display:none">
+        <div class="section-row">
+          <div><div class="section-title">Supplier Directory</div><div class="section-sub">48 active suppliers</div></div>
+          <button class="btn btn-primary" onclick="showAlert('Add supplier form — coming in full build','info')">＋ Add Supplier</button>
+        </div>
+        <div class="card"><div class="table-wrap"><table><thead><tr><th>Supplier</th><th>Category</th><th>Rating</th><th>Avg Lead Time</th><th>Total POs</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Reliance Electronics</strong></td><td>Electronics</td><td>⭐ 4.8</td><td>3 days</td><td>142</td><td><span class="badge badge-green">Active</span></td></tr>
+          <tr><td><strong>Samsung India</strong></td><td>Electronics</td><td>⭐ 4.9</td><td>5 days</td><td>98</td><td><span class="badge badge-green">Active</span></td></tr>
+          <tr><td><strong>Tata Consumer</strong></td><td>FMCG</td><td>⭐ 4.6</td><td>2 days</td><td>210</td><td><span class="badge badge-green">Active</span></td></tr>
+          <tr><td><strong>Levi's India</strong></td><td>Apparel</td><td>⭐ 4.5</td><td>7 days</td><td>64</td><td><span class="badge badge-amber">On Hold</span></td></tr>
+        </tbody></table></div></div>
+      </div>
+    </div>
+
+    <!-- ═══ SALES ═══ -->
+    <div class="page" id="page-sales">
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab(this,'sale-orders')">Sales Orders</div>
+        <div class="tab" onclick="switchTab(this,'sale-invoice')">Invoices</div>
+        <div class="tab" onclick="switchTab(this,'sale-customers')">Customers</div>
+      </div>
+
+      <div id="sale-orders">
+        <div class="section-row">
+          <div><div class="section-title">Sales Orders</div><div class="section-sub">142 orders today · ₹18.4L</div></div>
+          <button class="btn btn-primary" onclick="openModal('create-order-modal')">＋ New Order</button>
+        </div>
+        <div class="card"><div class="table-wrap"><table><thead><tr><th>Order ID</th><th>Customer</th><th>Items</th><th>Value</th><th>Payment</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="so-tbody"></tbody></table></div></div>
+      </div>
+
+      <div id="sale-invoice" style="display:none">
+        <div class="section-row">
+          <div><div class="section-title">Invoices</div><div class="section-sub">GST-compliant · E-invoice ready</div></div>
+          <button class="btn btn-primary" onclick="showAlert('New invoice form ready','info')">＋ Create Invoice</button>
+        </div>
+        <div class="card"><div class="table-wrap"><table><thead><tr><th>Invoice #</th><th>Customer</th><th>Date</th><th>Amount</th><th>GST</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          <tr><td><span class="tag">INV-3341</span></td><td>TechMart Ltd</td><td>Today</td><td>₹88,500</td><td>₹13,280</td><td><span class="badge badge-green">Paid</span></td><td><button class="btn btn-outline btn-sm" onclick="showAlert('Invoice PDF downloaded','success')">⬇ PDF</button></td></tr>
+          <tr><td><span class="tag">INV-3340</span></td><td>Vijay Electronics</td><td>Yesterday</td><td>₹1,24,000</td><td>₹18,600</td><td><span class="badge badge-amber">Pending</span></td><td><button class="btn btn-primary btn-sm" onclick="showAlert('Payment link sent via WhatsApp!','success')">💬 Send Link</button></td></tr>
+          <tr><td><span class="tag">INV-3339</span></td><td>Rajan & Co.</td><td>2 days ago</td><td>₹42,800</td><td>₹6,420</td><td><span class="badge badge-red">Overdue</span></td><td><button class="btn btn-danger btn-sm" onclick="showAlert('Reminder sent to Rajan & Co.','info')">⚠ Remind</button></td></tr>
+        </tbody></table></div></div>
+      </div>
+
+      <div id="sale-customers" style="display:none">
+        <div class="section-row">
+          <div><div class="section-title">Customers</div><div class="section-sub">284 active customers</div></div>
+          <button class="btn btn-primary" onclick="showAlert('Add customer form — full build','info')">＋ Add Customer</button>
+        </div>
+        <div class="card"><div class="table-wrap"><table><thead><tr><th>Customer</th><th>Type</th><th>Credit Limit</th><th>Outstanding</th><th>Total Orders</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td><strong>TechMart Ltd</strong></td><td><span class="chip chip-blue">Wholesale</span></td><td>₹5,00,000</td><td>₹88,500</td><td>142</td><td><span class="badge badge-green">Active</span></td></tr>
+          <tr><td><strong>Vijay Electronics</strong></td><td><span class="chip chip-blue">Retail</span></td><td>₹2,00,000</td><td>₹1,24,000</td><td>87</td><td><span class="badge badge-amber">Over Limit</span></td></tr>
+          <tr><td><strong>Rajan & Co.</strong></td><td><span class="chip">Retail</span></td><td>₹1,00,000</td><td>₹42,800</td><td>34</td><td><span class="badge badge-red">Blocked</span></td></tr>
+        </tbody></table></div></div>
+      </div>
+    </div>
+
+    <!-- ═══ REPORTS ═══ -->
+    <div class="page" id="page-reports">
+      <div class="kpi-grid">
+        <div class="kpi-card kpi-blue"><div class="kpi-label">Stock Value</div><div class="kpi-value">₹3.2Cr</div><div class="kpi-change kpi-up">FIFO method</div></div>
+        <div class="kpi-card kpi-green"><div class="kpi-label">Gross Profit</div><div class="kpi-value">₹14.8L</div><div class="kpi-change kpi-up">↑ 6.2% MTD</div></div>
+        <div class="kpi-card kpi-amber"><div class="kpi-label">Inventory Turns</div><div class="kpi-value">4.2x</div><div class="kpi-change kpi-up">↑ 0.4 vs last qtr</div></div>
+        <div class="kpi-card kpi-purple" style="--accent-purple:#8b5cf6"><div class="kpi-label">Dead Stock</div><div class="kpi-value">₹4.1L</div><div class="kpi-change kpi-down">↓ needs action</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Inventory Valuation</div><span class="tag">FIFO</span></div>
+          <div class="card-body" style="padding-top:10px">
+            <div class="stat-row"><span style="font-size:13px">Electronics</span><span style="font-size:13px;font-weight:700">₹2,14,40,000</span></div>
+            <div class="stat-row"><span style="font-size:13px">Apparel</span><span style="font-size:13px;font-weight:700">₹48,20,000</span></div>
+            <div class="stat-row"><span style="font-size:13px">FMCG</span><span style="font-size:13px;font-weight:700">₹32,10,000</span></div>
+            <div class="stat-row"><span style="font-size:13px">Furniture</span><span style="font-size:13px;font-weight:700">₹24,30,000</span></div>
+            <div class="divider"></div>
+            <div class="stat-row"><span style="font-size:13px;font-weight:700">Total</span><span style="font-size:15px;font-weight:800;color:#3b82f6">₹3,19,00,000</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Quick Export</div><span class="tag">Reports</span></div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:10px">
+            <button class="btn btn-outline" style="justify-content:flex-start" onclick="showAlert('Stock Valuation Report exported as Excel','success')">📊 Stock Valuation Report</button>
+            <button class="btn btn-outline" style="justify-content:flex-start" onclick="showAlert('Purchase Analysis exported','success')">🛒 Purchase Analysis</button>
+            <button class="btn btn-outline" style="justify-content:flex-start" onclick="showAlert('Sales Report exported','success')">💰 Sales & Revenue Report</button>
+            <button class="btn btn-outline" style="justify-content:flex-start" onclick="showAlert('Slow-moving items report exported','success')">🐌 Slow-Moving Items</button>
+            <button class="btn btn-primary" style="justify-content:flex-start" onclick="showAlert('Scheduled weekly report set up!','success')">📧 Schedule Weekly Report</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ USERS ═══ -->
+    <div class="page" id="page-users">
+      <div class="section-row">
+        <div><div class="section-title">Users & Roles</div><div class="section-sub">11 active users · 6 roles</div></div>
+        <button class="btn btn-primary" onclick="openModal('invite-modal')">＋ Invite User</button>
+      </div>
+      <div class="card">
+        <div class="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Location Access</th><th>Last Login</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          <tr><td><div style="display:flex;align-items:center;gap:8px"><div class="avatar" style="width:28px;height:28px;font-size:10px">SA</div><strong>Super Admin</strong></div></td><td>admin@stockflow.in</td><td><span class="badge badge-purple">Super Admin</span></td><td>All</td><td>Now</td><td><span class="badge badge-green">Active</span></td><td>—</td></tr>
+          <tr><td><div style="display:flex;align-items:center;gap:8px"><div class="avatar" style="width:28px;height:28px;font-size:10px;background:linear-gradient(135deg,#10b981,#059669)">PM</div>Priya Mehta</div></td><td>priya@stockflow.in</td><td><span class="badge badge-blue">Manager</span></td><td>Mumbai, Pune</td><td>10 min ago</td><td><span class="badge badge-green">Active</span></td><td><button class="btn btn-outline btn-sm" onclick="showAlert('Editing Priya Mehta permissions','info')">Edit</button></td></tr>
+          <tr><td><div style="display:flex;align-items:center;gap:8px"><div class="avatar" style="width:28px;height:28px;font-size:10px;background:linear-gradient(135deg,#f59e0b,#d97706)">AV</div>Ankit Verma</div></td><td>ankit@stockflow.in</td><td><span class="badge badge-amber">Sales Exec</span></td><td>Delhi</td><td>1 hr ago</td><td><span class="badge badge-green">Active</span></td><td><button class="btn btn-outline btn-sm" onclick="showAlert('Editing Ankit Verma permissions','info')">Edit</button></td></tr>
+          <tr><td><div style="display:flex;align-items:center;gap:8px"><div class="avatar" style="width:28px;height:28px;font-size:10px;background:linear-gradient(135deg,#8b5cf6,#7c3aed)">RK</div>Ravi Kumar</div></td><td>ravi@stockflow.in</td><td><span class="badge badge-gray">Warehouse</span></td><td>Pune</td><td>3 hrs ago</td><td><span class="badge badge-green">Active</span></td><td><button class="btn btn-outline btn-sm" onclick="showAlert('Editing Ravi Kumar permissions','info')">Edit</button></td></tr>
+        </tbody></table></div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- ═══ MODALS ═══ -->
+
+<!-- Add Product -->
+<div class="modal-overlay" id="add-product-modal">
+  <div class="modal">
+    <div class="modal-title">Add New Product</div>
+    <div class="modal-sub">Product will be added to all locations</div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Product Name *</label><input class="form-input" placeholder="e.g. iPhone 15 Pro 256GB"></div><div class="form-group"><label class="form-label">SKU</label><input class="form-input" placeholder="Auto-generated" value="SKU-2848"></div></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Category *</label><select class="form-input form-select"><option>Electronics</option><option>Apparel</option><option>FMCG</option><option>Furniture</option></select></div><div class="form-group"><label class="form-label">Unit</label><select class="form-input form-select"><option>Piece</option><option>Kg</option><option>Litre</option><option>Box</option></select></div></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Opening Stock</label><input class="form-input" type="number" placeholder="0"></div><div class="form-group"><label class="form-label">Reorder Point</label><input class="form-input" type="number" placeholder="25"></div></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Cost Price (₹)</label><input class="form-input" type="number" placeholder="0.00"></div><div class="form-group"><label class="form-label">Selling Price (₹)</label><input class="form-input" type="number" placeholder="0.00"></div></div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('add-product-modal')">Cancel</button><button class="btn btn-primary" onclick="addProduct()">Save Product</button></div>
+  </div>
+</div>
+
+<!-- Create PO -->
+<div class="modal-overlay" id="create-po-modal">
+  <div class="modal">
+    <div class="modal-title">Create Purchase Order</div>
+    <div class="modal-sub">New order will require approval if value > ₹1,00,000</div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Supplier *</label><select class="form-input form-select"><option>Reliance Electronics</option><option>Samsung India</option><option>Tata Consumer</option></select></div><div class="form-group"><label class="form-label">Delivery Location *</label><select class="form-input form-select"><option>Mumbai HQ</option><option>Delhi Branch</option><option>Pune Warehouse</option></select></div></div>
+    <div class="form-group"><label class="form-label">Expected Delivery Date *</label><input class="form-input" type="date"></div>
+    <div class="form-group"><label class="form-label">Items</label>
+    <table style="width:100%;font-size:12.5px"><thead><tr><th style="padding:6px;background:#f8fafc">Product</th><th style="padding:6px;background:#f8fafc">Qty</th><th style="padding:6px;background:#f8fafc">Rate</th><th style="padding:6px;background:#f8fafc">Total</th></tr></thead>
+    <tbody><tr><td><input class="form-input" placeholder="Product name" style="font-size:12px"></td><td><input class="form-input" type="number" placeholder="0" style="font-size:12px;width:70px"></td><td><input class="form-input" type="number" placeholder="₹0" style="font-size:12px;width:90px"></td><td style="padding:6px;color:var(--text-muted)">₹0</td></tr></tbody></table></div>
+    <div class="form-group"><label class="form-label">Notes</label><input class="form-input" placeholder="Internal notes (optional)"></div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('create-po-modal')">Cancel</button><button class="btn btn-primary" onclick="createPO()">Submit PO</button></div>
+  </div>
+</div>
+
+<!-- Create Order -->
+<div class="modal-overlay" id="create-order-modal">
+  <div class="modal">
+    <div class="modal-title">New Sales Order</div>
+    <div class="modal-sub">Stock will be reserved on order confirmation</div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Customer *</label><select class="form-input form-select"><option>TechMart Ltd</option><option>Vijay Electronics</option><option>Rajan & Co.</option></select></div><div class="form-group"><label class="form-label">Order Date</label><input class="form-input" type="date"></div></div>
+    <div class="form-group"><label class="form-label">Product</label><input class="form-input" placeholder="Search product by name or SKU..."></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Quantity</label><input class="form-input" type="number" placeholder="0"></div><div class="form-group"><label class="form-label">Discount (%)</label><input class="form-input" type="number" placeholder="0"></div></div>
+    <div style="background:#f8fafc;border-radius:8px;padding:12px;margin-bottom:14px;font-size:12.5px">
+      <div class="stat-row" style="padding:4px 0"><span>Subtotal</span><span>₹0.00</span></div>
+      <div class="stat-row" style="padding:4px 0"><span>GST (18%)</span><span>₹0.00</span></div>
+      <div class="stat-row" style="padding:4px 0;font-weight:700"><span>Total</span><span>₹0.00</span></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('create-order-modal')">Cancel</button><button class="btn btn-primary" onclick="createOrder()">Confirm Order</button></div>
+  </div>
+</div>
+
+<!-- Transfer Modal -->
+<div class="modal-overlay" id="transfer-modal">
+  <div class="modal">
+    <div class="modal-title">New Stock Transfer</div>
+    <div class="modal-sub">Transfer stock between locations</div>
+    <div class="form-row"><div class="form-group"><label class="form-label">From Location *</label><select class="form-input form-select"><option>Mumbai HQ</option><option>Delhi Branch</option><option>Pune Warehouse</option></select></div><div class="form-group"><label class="form-label">To Location *</label><select class="form-input form-select"><option>Delhi Branch</option><option>Mumbai HQ</option><option>Bangalore</option></select></div></div>
+    <div class="form-group"><label class="form-label">Product *</label><input class="form-input" placeholder="Search product..."></div>
+    <div class="form-group"><label class="form-label">Quantity *</label><input class="form-input" type="number" placeholder="0"></div>
+    <div class="form-group"><label class="form-label">Notes</label><input class="form-input" placeholder="Reason for transfer"></div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('transfer-modal')">Cancel</button><button class="btn btn-primary" onclick="createTransfer()">Initiate Transfer</button></div>
+  </div>
+</div>
+
+<!-- Invite User -->
+<div class="modal-overlay" id="invite-modal">
+  <div class="modal">
+    <div class="modal-title">Invite New User</div>
+    <div class="modal-sub">An email invitation will be sent with 2FA setup instructions</div>
+    <div class="form-group"><label class="form-label">Full Name *</label><input class="form-input" placeholder="e.g. Rahul Sharma"></div>
+    <div class="form-group"><label class="form-label">Work Email *</label><input class="form-input" type="email" placeholder="rahul@company.com"></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Role *</label><select class="form-input form-select"><option>Manager</option><option>Sales Executive</option><option>Warehouse Staff</option><option>Accountant</option><option>Viewer</option></select></div><div class="form-group"><label class="form-label">Location Access</label><select class="form-input form-select"><option>All Locations</option><option>Mumbai HQ</option><option>Delhi Branch</option><option>Pune Warehouse</option></select></div></div>
+    <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:12px;font-size:12px;color:#1d4ed8">🔒 The user will receive a secure invite link valid for 48 hours. 2FA will be enforced on first login.</div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('invite-modal')">Cancel</button><button class="btn btn-primary" onclick="inviteUser()">Send Invite</button></div>
+  </div>
+</div>
+
+<!-- Alert container -->
+<div class="alert-bar" id="alert-bar"></div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────
+const inventoryData = [
+  {sku:'SKU-1001',name:'iPhone 15 Pro 256GB',cat:'Electronics',stock:450,max:500,loc:'Mumbai HQ',status:'In Stock'},
+  {sku:'SKU-1002',name:'Samsung Galaxy S24',cat:'Electronics',stock:8,max:100,loc:'Delhi Branch',status:'Low Stock'},
+  {sku:'SKU-1003',name:'MacBook Pro M3 14"',cat:'Electronics',stock:124,max:150,loc:'Mumbai HQ',status:'In Stock'},
+  {sku:'SKU-1004',name:'Sony WH-1000XM5',cat:'Electronics',stock:67,max:200,loc:'Pune Warehouse',status:'In Stock'},
+  {sku:'SKU-1005',name:'Levi\'s 511 Slim Jeans',cat:'Apparel',stock:12,max:100,loc:'Mumbai HQ',status:'Low Stock'},
+  {sku:'SKU-1006',name:'Tata Salt 1kg',cat:'FMCG',stock:45,max:500,loc:'Pune Warehouse',status:'Critical'},
+  {sku:'SKU-1007',name:'Apple Watch Series 9',cat:'Electronics',stock:88,max:120,loc:'Mumbai HQ',status:'In Stock'},
+  {sku:'SKU-1008',name:'Samsung 65" QLED TV',cat:'Electronics',stock:34,max:50,loc:'Delhi Branch',status:'In Stock'},
+];
+
+const poData = [
+  {id:'PO-1192',supplier:'Reliance Electronics',items:18,value:'₹2,40,000',date:'Mar 10',status:'Approved'},
+  {id:'PO-1193',supplier:'Samsung India',items:5,value:'₹8,50,000',date:'Mar 12',status:'Delivered'},
+  {id:'PO-1194',supplier:'Reliance Electronics',items:24,value:'₹4,80,000',date:'Mar 15',status:'Pending'},
+  {id:'PO-1195',supplier:'Tata Consumer',items:40,value:'₹72,000',date:'Mar 14',status:'Approved'},
+  {id:'PO-1196',supplier:'Tata Consumer',items:8,value:'₹95,000',date:'Mar 16',status:'Pending'},
+];
+
+const soData = [
+  {id:'SO-4421',customer:'TechMart Ltd',items:3,value:'₹88,500',payment:'Paid',status:'Delivered'},
+  {id:'SO-4422',customer:'Vijay Electronics',items:7,value:'₹1,24,000',payment:'Pending',status:'Processing'},
+  {id:'SO-4423',customer:'Rajan & Co.',items:2,value:'₹42,800',payment:'Overdue',status:'Shipped'},
+  {id:'SO-4424',customer:'Suresh Mobiles',items:5,value:'₹64,200',payment:'Paid',status:'Processing'},
+  {id:'SO-4425',customer:'Omega Retail',items:12,value:'₹2,18,000',payment:'Pending',status:'Confirmed'},
+];
+
+// ── RENDER TABLES ─────────────────────────────────────
+function renderInventory(data) {
+  const tbody = document.getElementById('inv-tbody');
+  tbody.innerHTML = data.map(item => {
+    const pct = Math.round((item.stock/item.max)*100);
+    const fillClass = pct > 50 ? 'fill-green' : pct > 20 ? 'fill-amber' : 'fill-red';
+    const statusClass = item.status === 'In Stock' ? 'badge-green' : item.status === 'Low Stock' ? 'badge-amber' : 'badge-red';
+    return `<tr>
+      <td><span class="tag">${item.sku}</span></td>
+      <td><strong>${item.name}</strong></td>
+      <td><span class="chip">${item.cat}</span></td>
+      <td><strong>${item.stock}</strong> <span style="color:var(--text-muted);font-size:11px">/ ${item.max}</span></td>
+      <td><div class="stock-bar"><div class="stock-fill ${fillClass}" style="width:${pct}%"></div></div> <span style="font-size:11px;color:var(--text-muted)">${pct}%</span></td>
+      <td>${item.loc}</td>
+      <td><span class="badge ${statusClass}">${item.status}</span></td>
+      <td><button class="btn btn-outline btn-sm" onclick="showAlert('Editing ${item.name}','info')">Edit</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderPOs() {
+  const tbody = document.getElementById('po-tbody');
+  tbody.innerHTML = poData.map(po => {
+    const sc = po.status === 'Delivered' ? 'badge-green' : po.status === 'Approved' ? 'badge-blue' : 'badge-amber';
+    return `<tr>
+      <td><span class="tag">${po.id}</span></td>
+      <td><strong>${po.supplier}</strong></td>
+      <td>${po.items} items</td>
+      <td><strong>${po.value}</strong></td>
+      <td>${po.date}</td>
+      <td><span class="badge ${sc}">${po.status}</span></td>
+      <td>${po.status==='Pending' ? `<button class="btn btn-success btn-sm" onclick="approvePO('${po.id}')">✓ Approve</button>` : `<button class="btn btn-outline btn-sm" onclick="showAlert('Viewing ${po.id}','info')">View</button>`}</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderSOs() {
+  const tbody = document.getElementById('so-tbody');
+  tbody.innerHTML = soData.map(so => {
+    const sc = so.status === 'Delivered' ? 'badge-green' : so.status === 'Shipped' ? 'badge-blue' : so.status === 'Confirmed' ? 'badge-purple' : 'badge-amber';
+    const pc = so.payment === 'Paid' ? 'badge-green' : so.payment === 'Overdue' ? 'badge-red' : 'badge-amber';
+    return `<tr>
+      <td><span class="tag">${so.id}</span></td>
+      <td><strong>${so.customer}</strong></td>
+      <td>${so.items} items</td>
+      <td><strong>${so.value}</strong></td>
+      <td><span class="badge ${pc}">${so.payment}</span></td>
+      <td><span class="badge ${sc}">${so.status}</span></td>
+      <td><button class="btn btn-outline btn-sm" onclick="showAlert('Generating invoice for ${so.id}','success')">Invoice</button></td>
+    </tr>`;
+  }).join('');
+}
+
+// ── NAVIGATION ────────────────────────────────────────
+function navigate(page, el) {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const target = document.getElementById('page-' + page);
+  if(target) target.classList.add('active');
+  const titles = {dashboard:'Dashboard',inventory:'Inventory',purchase:'Purchase Orders',sales:'Sales & Billing',reports:'Reports',users:'Users & Roles'};
+  const subs = {dashboard:'Good morning, Admin 👋',inventory:'Stock levels across all locations',purchase:'Manage suppliers & procurement',sales:'Orders, invoices & billing',reports:'Analytics & insights',users:'Team access & permissions'};
+  document.getElementById('page-title').innerHTML = `${titles[page]||page} <span class="page-sub">${subs[page]||''}</span>`;
+  const addBtns = {dashboard:'＋ Quick Add',inventory:'＋ Add Product',purchase:'＋ Create PO',sales:'＋ New Order',reports:'⬇ Export',users:'＋ Invite User'};
+  document.getElementById('quick-add-btn').textContent = addBtns[page] || '＋ Quick Add';
+}
+
+function handleQuickAdd() {
+  const active = document.querySelector('.nav-item.active');
+  const text = active ? active.textContent.trim() : '';
+  if(text.includes('Inventory')) openModal('add-product-modal');
+  else if(text.includes('Purchase')) openModal('create-po-modal');
+  else if(text.includes('Sales')) openModal('create-order-modal');
+  else if(text.includes('Users')) openModal('invite-modal');
+  else showAlert('Select a module to quick-add','info');
+}
+
+// ── TABS ──────────────────────────────────────────────
+function switchTab(el, targetId) {
+  const parent = el.closest('.page');
+  parent.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  const sections = targetId.startsWith('inv') ? ['inv-all','inv-low','inv-transfer']
+    : targetId.startsWith('po') ? ['po-all','po-pending','po-suppliers']
+    : ['sale-orders','sale-invoice','sale-customers'];
+  sections.forEach(s => { const el2 = document.getElementById(s); if(el2) el2.style.display = 'none'; });
+  const t = document.getElementById(targetId);
+  if(t) t.style.display = 'block';
+}
+
+// ── MODALS ────────────────────────────────────────────
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if(e.target === m) m.classList.remove('open'); });
+});
+
+// ── ALERTS ────────────────────────────────────────────
+function showAlert(msg, type='info') {
+  const bar = document.getElementById('alert-bar');
+  const icons = {success:'✅',error:'❌',info:'ℹ️'};
+  const div = document.createElement('div');
+  div.className = `alert ${type}`;
+  div.innerHTML = `<span>${icons[type]}</span><span>${msg}</span>`;
+  bar.appendChild(div);
+  setTimeout(() => { div.style.opacity='0'; div.style.transform='translateX(100%)'; div.style.transition='all .3s'; setTimeout(()=>div.remove(),300); }, 3000);
+}
+
+// ── ACTIONS ───────────────────────────────────────────
+function filterInventory(cat) {
+  const filtered = cat ? inventoryData.filter(i => i.cat === cat) : inventoryData;
+  renderInventory(filtered);
+}
+
+function addProduct() {
+  closeModal('add-product-modal');
+  showAlert('Product SKU-2848 added successfully!','success');
+  document.getElementById('kpi-skus').textContent = '2,848';
+}
+
+function createPO() {
+  closeModal('create-po-modal');
+  showAlert('PO #PO-1197 submitted — pending approval','info');
+}
+
+function approvePO(id) {
+  showAlert(`PO ${id} approved ✓ — Supplier notified via email`,'success');
+  if(document.getElementById('po-tbody')) renderPOs();
+}
+
+function createOrder() {
+  closeModal('create-order-modal');
+  showAlert('Sales Order #SO-4426 confirmed — stock reserved','success');
+}
+
+function createTransfer() {
+  closeModal('transfer-modal');
+  showAlert('Transfer #ST-089 initiated — In Transit','info');
+}
+
+function inviteUser() {
+  closeModal('invite-modal');
+  showAlert('Invitation sent! 2FA setup link valid for 48 hours','success');
+}
+
+// ── INIT ──────────────────────────────────────────────
+renderInventory(inventoryData);
+renderPOs();
+renderSOs();
+
+// Animate KPI numbers on load
+setTimeout(()=>{
+  document.querySelectorAll('.kpi-card').forEach((c,i)=>{
+    c.style.opacity='0'; c.style.transform='translateY(12px)';
+    setTimeout(()=>{c.style.transition='all .4s ease';c.style.opacity='1';c.style.transform='translateY(0)';},i*80);
+  });
+},100);
+</script>
+</body>
+</html>
